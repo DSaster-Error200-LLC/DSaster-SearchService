@@ -41,6 +41,16 @@ ELASTICSEARCH_URL=http://localhost:9200 pnpm dev
 
 With `ELASTICSEARCH_URL` set, `pnpm test` also runs the repository contract (`test/contracts/event-repository.contract.ts`) against that Elasticsearch, using a separate `events-contract-test` index.
 
+## Behind a gateway
+
+When a gateway publishes the API under a path prefix and strips it before forwarding, set `PUBLIC_BASE_PATH` to that prefix, for example `/search`. The app still serves from `/`; the prefix is listed as the server in the OpenAPI document, so Swagger UI at `/search/swagger` sends its requests to `/search/events` instead of `/events`.
+
+```bash
+PUBLIC_BASE_PATH=/search pnpm dev
+```
+
+Without it, the OpenAPI document lists no server and Swagger UI calls the host it is served from.
+
 ## Example data
 
 Unless `NODE_ENV` is `production`, the app registers the example event that BookingService seeds ("Rock Fest 2026", id `11111111-1111-1111-1111-111111111111`) at startup. An event that already exists, as in Elasticsearch after a restart, is left as it is.
