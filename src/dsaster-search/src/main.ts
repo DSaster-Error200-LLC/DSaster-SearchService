@@ -6,6 +6,7 @@ import { RegisterEventUseCase } from "./events/application/use-cases/register-ev
 
 import { AppModule } from "./app.module.js";
 import { getAppVersion } from "./config/app-version.js";
+import { getPublicBasePath } from "./config/public-base-path.js";
 import { createOpenApiDocument } from "./config/openapi.js";
 import { configureApp } from "./config/configuration.js";
 import { seedExampleEvents } from "./config/seed-example-events.js";
@@ -24,7 +25,7 @@ async function bootstrap() {
   const swaggerPath = "swagger";
 
   SwaggerModule.setup(swaggerPath, app, () =>
-    createOpenApiDocument(app, version),
+    createOpenApiDocument(app, version, getPublicBasePath()),
   );
 
   configureApp(app);
