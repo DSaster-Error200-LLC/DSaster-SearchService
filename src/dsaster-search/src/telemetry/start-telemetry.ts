@@ -1,12 +1,15 @@
 import type { IncomingMessage } from "node:http";
 
+import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { ExpressInstrumentation } from "@opentelemetry/instrumentation-express";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
+import { RuntimeNodeInstrumentation } from "@opentelemetry/instrumentation-runtime-node";
 import {
   defaultResource,
   resourceFromAttributes,
 } from "@opentelemetry/resources";
+import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { NoopSpanProcessor } from "@opentelemetry/sdk-trace";
 import { ATTR_SERVICE_VERSION } from "@opentelemetry/semantic-conventions";
@@ -36,10 +39,11 @@ export function startTelemetry(
     instrumentations: [
       new HttpInstrumentation({ ignoreIncomingRequestHook: isHealthCheck }),
       new ExpressInstrumentation(),
+      new RuntimeNodeInstrumentation(),
     ],
     ...createTraceExportConfig(env),
-    // The SDK would export metrics and logs on its own, with its defaults
-    metricReaders: [],
+    ...createMetricExportConfig(env),
+    // The SDK would export logs on its own, with its defaults
     logRecordProcessors: [],
   });
   sdk.start();
@@ -62,6 +66,29 @@ export function createTraceExportConfig(
   }
 
   return { spanProcessors: [new NoopSpanProcessor()] };
+}
+
+/**
+ * Metrics go over OTLP every 15 seconds, or every OTEL_METRIC_EXPORT_INTERVAL
+ * milliseconds, and only when OTEL_EXPORTER_OTLP_ENDPOINT is set.
+ */
+export function createMetricExportConfig(
+  env: NodeJS.ProcessEnv = process.env,
+): {
+  metricReaders: PeriodicExportingMetricReader[];
+} {
+  if (!env.OTEL_EXPORTER_OTLP_ENDPOINT) {
+    return { metricReaders: [] };
+  }
+
+  return {
+    metricReaders: [
+      new PeriodicExportingMetricReader({
+        exporter: new OTLPMetricExporter(),
+        exportIntervalMillis: Number(env.OTEL_METRIC_EXPORT_INTERVAL) || 15_000,
+      }),
+    ],
+  };
 }
 
 function isHealthCheck(request: IncomingMessage): boolean {

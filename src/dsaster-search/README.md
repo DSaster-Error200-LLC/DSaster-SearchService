@@ -49,6 +49,20 @@ Every response has an `X-Trace-Id` header, and the JSON logs of a request have i
 
 `pnpm dev`, `pnpm start` and the Docker image load `src/instrumentation.ts` with `node --import`, before the app.
 
+## Metrics
+
+With `OTEL_EXPORTER_OTLP_ENDPOINT` set, the app also sends metrics over OTLP every 15 seconds, or every `OTEL_METRIC_EXPORT_INTERVAL` milliseconds: the HTTP server request duration, per method, route template and status, and the Node runtime (event loop, heap, GC). `GET /health` is not counted.
+
+These are the metric names Prometheus gets from the OTLP receiver. Other setups may name them differently.
+
+| What                         | PromQL                                                                                                                            |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Requests per hour, per route | `sum by (http_route) (increase(http_server_request_duration_seconds_count{job="dsaster-search"}[1h]))`                            |
+| p95 latency, per route       | `histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job="dsaster-search"}[5m])))` |
+| 5xx rate                     | `sum(rate(http_server_request_duration_seconds_count{job="dsaster-search", http_response_status_code=~"5.."}[5m]))`               |
+
+`dashboards/dsaster-search.json` is a Grafana dashboard with these and the runtime panels.
+
 ## Behind a gateway
 
 When a gateway publishes the API under a path prefix and strips it before forwarding, set `PUBLIC_BASE_PATH` to that prefix, for example `/search`. The app still serves from `/`; the prefix is listed as the server in the OpenAPI document, so Swagger UI at `/search/swagger` sends its requests to `/search/events` instead of `/events`.
