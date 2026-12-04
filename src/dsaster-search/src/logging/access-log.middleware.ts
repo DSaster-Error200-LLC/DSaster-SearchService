@@ -1,8 +1,21 @@
 import type { ConsoleLogger } from "@nestjs/common";
 import type { NextFunction, Request, Response } from "express";
 
-export function createAccessLogMiddleware(logger: ConsoleLogger) {
+export function createAccessLogMiddleware(
+  logger: ConsoleLogger,
+  ignoredPathPrefixes: readonly string[] = [],
+) {
   return (request: Request, response: Response, next: NextFunction): void => {
+    if (
+      ignoredPathPrefixes.some(
+        (prefix) =>
+          request.path === prefix || request.path.startsWith(`${prefix}/`),
+      )
+    ) {
+      next();
+      return;
+    }
+
     const startedAt = process.hrtime.bigint();
     let logged = false;
 
@@ -13,9 +26,6 @@ export function createAccessLogMiddleware(logger: ConsoleLogger) {
       logged = true;
 
       const route = getRouteTemplate(request);
-      if (route === "/health") {
-        return;
-      }
 
       const durationMs =
         Number(process.hrtime.bigint() - startedAt) / 1_000_000;

@@ -24,6 +24,8 @@ const isProduction = process.env.NODE_ENV === "production";
 const logger = createLogger(isProduction);
 registerProcessHandlers(logger);
 
+const swaggerPath = "swagger";
+
 try {
   logger.setLogLevels(getLogLevels());
   await bootstrap(logger, isProduction);
@@ -35,10 +37,15 @@ try {
 async function bootstrap(logger: ConsoleLogger, isProduction: boolean) {
   const version = getAppVersion();
   const app = await NestFactory.create(AppModule, { logger });
-  app.use(createAccessLogMiddleware(logger));
+  app.use(
+    createAccessLogMiddleware(logger, [
+      "/favicon.ico",
+      "/health",
+      `/${swaggerPath}`,
+      `/${swaggerPath}-json`,
+    ]),
+  );
   app.useLogger(logger);
-
-  const swaggerPath = "swagger";
 
   SwaggerModule.setup(swaggerPath, app, () =>
     createOpenApiDocument(app, version, getPublicBasePath()),
