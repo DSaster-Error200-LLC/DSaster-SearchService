@@ -34,6 +34,17 @@ export const eventRepositoryContract: {
   check: (repository: EventRepository) => Promise<void>;
 }[] = [
   {
+    name: "counts the saved events",
+    check: async (repository) => {
+      expect(await repository.count()).toBe(0);
+
+      await repository.save(event);
+      await repository.save(eventWithWildcards);
+
+      expect(await repository.count()).toBe(2);
+    },
+  },
+  {
     name: "returns undefined for an id that was never saved",
     check: async (repository) => {
       expect(await repository.findById(event.id)).toBeUndefined();

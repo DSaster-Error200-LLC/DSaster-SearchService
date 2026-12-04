@@ -10,7 +10,7 @@ import { EventDocument, toEvent, toEventDocument } from "./event-document.js";
 export const EVENTS_INDEX = "events";
 
 // Elasticsearch's default index.max_result_window
-const MAX_RESULTS = 10_000;
+export const MAX_RESULTS = 10_000;
 
 const EVENT_MAPPINGS: estypes.MappingTypeMapping = {
   properties: {
@@ -74,6 +74,11 @@ export class ElasticsearchEventRepository
     );
 
     return result.found && result._source ? toEvent(result._source) : undefined;
+  }
+
+  async count(): Promise<number> {
+    const { count } = await this.client.count({ index: this.index });
+    return count;
   }
 
   async searchByName(text: string): Promise<Event[]> {

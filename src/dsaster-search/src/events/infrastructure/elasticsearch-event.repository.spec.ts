@@ -12,6 +12,7 @@ function createFakeClient() {
   return {
     indices: { exists: vi.fn(), create: vi.fn() },
     index: vi.fn(),
+    count: vi.fn(),
     get: vi.fn(),
     search: vi.fn(),
     close: vi.fn(),
@@ -95,6 +96,13 @@ describe("ElasticsearchEventRepository", () => {
         refresh: "wait_for",
       }),
     );
+  });
+
+  it("counts the events of the index", async () => {
+    client.count.mockResolvedValue({ count: 3 });
+
+    expect(await repository.count()).toBe(3);
+    expect(client.count).toHaveBeenCalledWith({ index: EVENTS_INDEX });
   });
 
   it("finds a saved event by id", async () => {
