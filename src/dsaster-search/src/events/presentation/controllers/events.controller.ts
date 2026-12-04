@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Logger,
   Param,
   Post,
   Query,
@@ -33,6 +34,8 @@ import { ParseGuidPipe } from "@app/events/presentation/pipes/parse-guid.pipe.js
 @ApiTags("events")
 @UseFilters(DomainErrorsFilter)
 export class EventsController {
+  private readonly logger = new Logger(EventsController.name);
+
   constructor(
     private readonly searchEvents: SearchEventsUseCase,
     private readonly registerEvent: RegisterEventUseCase,
@@ -56,6 +59,9 @@ export class EventsController {
       "The name is missing or empty, or the request contains query parameters other than name.",
   })
   find(@Query() query: FindEventsQuery): Promise<EventPreviewResponse[]> {
+    // The search text is not a metric attribute: this line is how to find the
+    // most searched terms
+    this.logger.debug("Search", { text: query.name.trim() });
     return this.searchEvents.execute(query.name);
   }
 

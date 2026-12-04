@@ -13,6 +13,10 @@ export class InMemoryEventRepository implements EventRepository {
     return Promise.resolve(this.events.get(id));
   }
 
+  count(): Promise<number> {
+    return Promise.resolve(this.events.size);
+  }
+
   searchByName(text: string): Promise<Event[]> {
     const needle = text.toUpperCase();
     return Promise.resolve(

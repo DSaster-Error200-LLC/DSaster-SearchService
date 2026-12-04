@@ -17,4 +17,7 @@ export abstract class EventRepository {
    * so characters such as `*` or `?` only match themselves.
    */
   abstract searchByName(text: string): Promise<Event[]>;
+
+  /** Returns how many events are saved. */
+  abstract count(): Promise<number>;
 }
