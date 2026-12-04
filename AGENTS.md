@@ -12,6 +12,7 @@ The application lives in `src/dsaster-search`. Run every command from that direc
 src/dsaster-search/
 ├── src/
 │   ├── main.ts               # Bootstrap: configureApp, Swagger at /swagger
+│   ├── instrumentation.ts    # OpenTelemetry setup, loaded before main.ts with node --import
 │   ├── app.module.ts         # Root module
 │   ├── config/
 │   │   ├── configuration.ts  # configureApp: global ValidationPipe
@@ -114,6 +115,7 @@ Before finishing a change, run `pnpm lint`, `pnpm format`, `pnpm test`, `pnpm te
 * **Validation:** request DTOs live in `presentation/dto/` and use `class-validator`. The global `ValidationPipe` is created in `configureApp` (`src/config/configuration.ts`) and rejects unknown properties. Tests that boot the app must call `configureApp` too; `createTestApp` (`test/utils/`) already does.
 * **Version:** the app needs a version at startup (`src/config/app-version.ts`) and uses it as the Swagger version. It reads `APP_VERSION`; outside production, when it is not set, it derives the version from the git tags (`X.Y.Z`, or `X.Y.Z-dev.N` N commits after the latest tag, in `src/config/git-version.ts`). In production (`NODE_ENV=production`) `APP_VERSION` is required. The Docker image takes it as the `APP_VERSION` build argument: `pnpm compose` sets it from the git tags (`scripts/with-app-version.ts`), and the release pipeline passes the tag's version.
 * **Base path:** the app always serves from `/` (no global prefix). When a gateway publishes it under a prefix that it strips, such as `/search`, `PUBLIC_BASE_PATH` (`src/config/public-base-path.ts`) adds that prefix as the OpenAPI server so Swagger UI calls the right URLs.
+* **Tracing:** `src/instrumentation.ts` starts OpenTelemetry (`src/telemetry/`) and has to load before the app, so `pnpm dev`, `pnpm start` and the `Dockerfile` run `node --import ./dist/instrumentation.js`. Spans are exported over OTLP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. `X-Trace-Id` comes from `traceIdMiddleware`, in `configureApp`, and `TraceContextLogger` adds `trace_id` and `span_id` to the JSON logs. The e2e tests start telemetry in `test/utils/start-telemetry.ts`. Keep OpenTelemetry out of `domain/` and `application/`.
 * **Shutdown:** `main.ts` calls `app.enableShutdownHooks()`, so on SIGTERM the app finishes the requests in flight and runs the lifecycle hooks before exiting. Keep it out of `configureApp`: tests call that for every app they create, and each call would add signal listeners to the process.
 * **API documentation:** annotate every controller method and DTO with `@nestjs/swagger` decorators (operation, parameters, responses and the conditions that produce them).
 * **OpenAPI spec:** `pnpm api` generates `openapi.yml` for release; the generated file is not committed.
