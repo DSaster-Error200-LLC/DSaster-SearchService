@@ -47,26 +47,23 @@ export function createAccessLogMiddleware(
 }
 
 export function getRouteTemplate(request: Request): string {
-  const routeMetadata: unknown = request.route;
+  const route: unknown = request.route;
 
-  if (
-    typeof routeMetadata !== "object" ||
-    routeMetadata === null ||
-    !("path" in routeMetadata)
-  ) {
+  if (typeof route !== "object" || route === null || !("path" in route)) {
     return "unmatched";
   }
 
-  const routePath = routeMetadata.path;
-  if (typeof routePath === "string") {
-    return `${request.baseUrl}${routePath}`;
+  const { path } = route;
+
+  if (typeof path === "string") {
+    return path;
   }
 
   if (
-    Array.isArray(routePath) &&
-    routePath.every((path): path is string => typeof path === "string")
+    Array.isArray(path) &&
+    path.every((segment): segment is string => typeof segment === "string")
   ) {
-    return `${request.baseUrl}${routePath.join("|")}`;
+    return path.join("|");
   }
 
   return "unmatched";

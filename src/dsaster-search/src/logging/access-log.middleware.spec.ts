@@ -38,12 +38,9 @@ describe("getRouteTemplate", () => {
   });
 
   it("supports arrays of route templates", () => {
-    const request = Object.assign(
-      { route: { path: ["/events", "/shows"] }, baseUrl: "/api" },
-      {},
-    ) as Request;
+    const request = { route: { path: ["/events", "/shows"] } } as Request;
 
-    expect(getRouteTemplate(request)).toBe("/api/events|/shows");
+    expect(getRouteTemplate(request)).toBe("/events|/shows");
   });
 
   it("returns unmatched when route metadata is unavailable", () => {
