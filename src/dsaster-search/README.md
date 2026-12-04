@@ -41,6 +41,14 @@ ELASTICSEARCH_URL=http://localhost:9200 pnpm dev
 
 With `ELASTICSEARCH_URL` set, `pnpm test` also runs the repository contract (`test/contracts/event-repository.contract.ts`) against that Elasticsearch, using a separate `events-contract-test` index.
 
+## Tracing
+
+The app continues the trace of the `traceparent` header and sends its spans over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, for example `http://localhost:4318`. Set `OTEL_SERVICE_NAME` to name the service. Without the endpoint nothing is exported.
+
+Every response has an `X-Trace-Id` header, and the JSON logs of a request have its `trace_id` and `span_id`. `GET /health` is not traced.
+
+`pnpm dev`, `pnpm start` and the Docker image load `src/instrumentation.ts` with `node --import`, before the app.
+
 ## Behind a gateway
 
 When a gateway publishes the API under a path prefix and strips it before forwarding, set `PUBLIC_BASE_PATH` to that prefix, for example `/search`. The app still serves from `/`; the prefix is listed as the server in the OpenAPI document, so Swagger UI at `/search/swagger` sends its requests to `/search/events` instead of `/events`.

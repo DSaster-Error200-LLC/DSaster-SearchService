@@ -7,5 +7,6 @@ export default defineConfig({
     globals: true,
     root: "./",
     include: ["**/*.e2e-spec.ts"],
+    setupFiles: ["./test/utils/start-telemetry.ts"],
   },
 });
