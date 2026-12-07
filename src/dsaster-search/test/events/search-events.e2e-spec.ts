@@ -2,11 +2,8 @@ import type { Server } from "node:http";
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 
-import {
-  eventId,
-  eventPreviewJson,
-  registerEventBody,
-} from "@test/fixtures/event.fixtures.js";
+import { EventRepository } from "@app/events/application/ports/event.repository.js";
+import { event, eventPreviewJson } from "@test/fixtures/event.fixtures.js";
 import { createTestApp } from "@test/utils/create-test-app.js";
 
 describe("GET /events (e2e)", () => {
@@ -21,8 +18,8 @@ describe("GET /events (e2e)", () => {
     await app.close();
   });
 
-  it("finds registered events as previews", async () => {
-    await http().post(`/events/${eventId}`).send(registerEventBody);
+  it("finds stored events as previews", async () => {
+    await app.get(EventRepository).save(event);
     const res = await http().get("/events").query({ name: "rock" });
 
     expect(res.status).toBe(200);
@@ -30,7 +27,7 @@ describe("GET /events (e2e)", () => {
   });
 
   it("returns an empty list when the search name is blank", async () => {
-    await http().post(`/events/${eventId}`).send(registerEventBody);
+    await app.get(EventRepository).save(event);
     const res = await http().get("/events").query({ name: "   " });
 
     expect(res.status).toBe(200);

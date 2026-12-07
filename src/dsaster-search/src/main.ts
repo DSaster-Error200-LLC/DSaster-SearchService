@@ -2,15 +2,12 @@ import { ConsoleLogger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { SwaggerModule } from "@nestjs/swagger";
 
-import { RegisterEventUseCase } from "./events/application/use-cases/register-event.use-case.js";
-
 import { AppModule } from "./app.module.js";
 
 import { getAppVersion } from "./config/app-version.js";
 import { getPublicBasePath } from "./config/public-base-path.js";
 import { createOpenApiDocument } from "./config/openapi.js";
 import { configureApp } from "./config/configuration.js";
-import { seedExampleEvents } from "./config/seed-example-events.js";
 
 import { createAccessLogMiddleware } from "./logging/access-log.middleware.js";
 import { createLogger } from "./logging/create-logger.js";
@@ -53,11 +50,6 @@ async function bootstrap(logger: ConsoleLogger, isProduction: boolean) {
 
   configureApp(app);
   app.enableShutdownHooks();
-
-  // The lifecycle hooks, such as creating the Elasticsearch index, run before
-  // the example events are registered
-  await app.init();
-  await seedExampleEvents(app.get(RegisterEventUseCase));
 
   await app.listen(process.env.PORT ?? 5201);
 

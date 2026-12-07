@@ -17,8 +17,7 @@ src/dsaster-search/
 │   ├── config/
 │   │   ├── configuration.ts  # configureApp: global ValidationPipe
 │   │   ├── kafka-config.ts   # KAFKA_BROKERS, KAFKA_EVENTS_TOPIC, EVENT_SERVICE_URL and VENUE_SERVICE_URL
-│   │   ├── openapi.ts        # OpenAPI document builder
-│   │   └── seed-example-events.ts # Example events registered at startup outside production
+│   │   └── openapi.ts        # OpenAPI document builder
 │   └── events/               # Events feature module, split into layers (see Architecture)
 │       ├── domain/
 │       │   ├── entities/     # Types with identity (Event)
@@ -45,9 +44,7 @@ src/dsaster-search/
     └── utils/                # Test helpers such as createTestApp
 ```
 
-Current state: events are stored in Elasticsearch (`ElasticsearchEventRepository`) when `ELASTICSEARCH_URL` is set, and in `InMemoryEventRepository` otherwise (they are lost on restart). `createEventRepository` picks one at startup. With `KAFKA_BROKERS` set, `KafkaEventLifecycleConsumer` loads the published events from Event Service at startup and then applies its `events.lifecycle` messages, with each venue's name and city read from Venue Service. `POST /events/{eventId}` also registers events so they show up in search results.
-
-Unless `NODE_ENV` is `production`, `main.ts` registers the example event of BookingService at startup (`src/config/seed-example-events.ts`), after `app.init()` so the Elasticsearch index exists. The tests do not go through `main.ts`, so they start without it.
+Current state: events are stored in Elasticsearch (`ElasticsearchEventRepository`) when `ELASTICSEARCH_URL` is set, and in `InMemoryEventRepository` otherwise (they are lost on restart). `createEventRepository` picks one at startup. With `KAFKA_BROKERS` set, `KafkaEventLifecycleConsumer` loads the published events from Event Service at startup and then applies its `events.lifecycle` messages, with each venue's name and city read from Venue Service. Without it, no events reach the index.
 
 ## Architecture
 
@@ -61,7 +58,7 @@ infrastructure ──▶ application + domain
 | Layer | Contains | May depend on |
 |---|---|---|
 | `domain/` | Entities (types with an identity, such as `Event`) in `entities/`, value objects (types without identity, defined only by their values, such as `Venue`) in `value-objects/`, domain errors in `errors/` | Nothing |
-| `application/` | Use cases in `use-cases/`, repository ports (abstract classes) in `ports/`, use case input and output models such as `RegisterEventCommand` and `EventDetails` in `models/` | `domain/` |
+| `application/` | Use cases in `use-cases/`, repository ports (abstract classes) in `ports/`, use case input and output models such as `PublishedEvent` and `EventDetails` in `models/` | `domain/` |
 | `infrastructure/` | Port implementations such as `InMemoryEventRepository`, `ElasticsearchEventRepository`, `EventServicePublishedEventSource` and `VenueServiceVenueDirectory`, and the Kafka consumer `KafkaEventLifecycleConsumer`, which calls the use cases | `application/`, `domain/`, frameworks |
 | `presentation/` | Controllers in `controllers/`, exception filters in `filters/`, request and response DTOs in `dto/` | `application/`, `domain/`, frameworks |
 
@@ -71,7 +68,7 @@ Rules:
 * **Use cases are plain classes** with an `execute` method, registered in the module with `useFactory` and `inject`.
 * **Entities do not cross the boundary.** Use cases return output models (`EventPreview`, `EventDetails`), never domain entities. Response DTOs `implements` those models so the compiler checks they match.
 * **Ports are abstract classes**, because TypeScript interfaces cannot be DI tokens. Bind them in the module with `{ provide: Port, useClass: Adapter }`.
-* **Errors:** use cases throw domain errors (`domain/errors/`), never HTTP exceptions. `presentation/filters/domain-errors.filter.ts` maps them to HTTP responses (for example, already registered to 409 and not found to 404).
+* **Errors:** use cases throw domain errors (`domain/errors/`), never HTTP exceptions. `presentation/filters/domain-errors.filter.ts` maps them to HTTP responses (for example, not found to 404).
 * **OpenAPI schema names:** response DTOs set `@ApiSchema({ name })` so the spec uses the model name (`Event`, `EventPreview`) instead of the class name.
 
 Common changes:
@@ -111,7 +108,7 @@ Before finishing a change, run `pnpm lint`, `pnpm format`, `pnpm test`, `pnpm te
 
 * **Modules:** ESM only (`"type": "module"`). Relative imports end in `.js`.
 * **Imports:** use `./` for files in the same folder and the `@app/*` alias (maps to `src/*`) for anything else, such as imports between layers. Tests use `@test/*` (maps to `test/*`) for fixtures and helpers. ESLint rejects backwards relative imports such as `../`.
-* **One type per file:** each exported interface, class or type lives in its own file named after it, including nested payload types such as `VenueResponse` or `RegisterVenueRequest`. A mapper function goes in the same file as the type it builds (for example `toEventDetails` in `event-details.ts`).
+* **One type per file:** each exported interface, class or type lives in its own file named after it, including nested payload types such as `VenueResponse`. A mapper function goes in the same file as the type it builds (for example `toEventDetails` in `event-details.ts`).
 * **Formatting:** Prettier with double quotes.
 * **Validation:** request DTOs live in `presentation/dto/` and use `class-validator`. The global `ValidationPipe` is created in `configureApp` (`src/config/configuration.ts`) and rejects unknown properties. Tests that boot the app must call `configureApp` too; `createTestApp` (`test/utils/`) already does.
 * **Version:** the app needs a version at startup (`src/config/app-version.ts`) and uses it as the Swagger version. It reads `APP_VERSION`; outside production, when it is not set, it derives the version from the git tags (`X.Y.Z`, or `X.Y.Z-dev.N` N commits after the latest tag, in `src/config/git-version.ts`). In production (`NODE_ENV=production`) `APP_VERSION` is required. The Docker image takes it as the `APP_VERSION` build argument: `pnpm compose` sets it from the git tags (`scripts/with-app-version.ts`), and the release pipeline passes the tag's version.

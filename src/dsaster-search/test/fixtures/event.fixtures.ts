@@ -29,18 +29,6 @@ export const eventPreview: EventPreview = {
   venueName: event.venue.name,
 };
 
-export const registerEventInput = {
-  name: event.name,
-  artist: event.artist,
-  date: event.date,
-  venue: event.venue,
-};
-
-export const registerEventBody = {
-  ...registerEventInput,
-  date: "2026-10-10T20:00:00Z",
-};
-
 export const eventJson = {
   ...eventDetails,
   date: event.date.toISOString(),

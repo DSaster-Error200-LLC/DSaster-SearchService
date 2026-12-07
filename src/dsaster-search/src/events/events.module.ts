@@ -6,7 +6,6 @@ import { EventRepository } from "./application/ports/event.repository.js";
 import { SearchMetrics } from "./application/ports/search-metrics.js";
 import { GetEventUseCase } from "./application/use-cases/get-event.use-case.js";
 import { ImportPublishedEventsUseCase } from "./application/use-cases/import-published-events.use-case.js";
-import { RegisterEventUseCase } from "./application/use-cases/register-event.use-case.js";
 import { SearchEventsUseCase } from "./application/use-cases/search-events.use-case.js";
 import { SyncEventUseCase } from "./application/use-cases/sync-event.use-case.js";
 import { createEventRepository } from "./infrastructure/create-event-repository.js";
@@ -38,11 +37,6 @@ import { EventsController } from "./presentation/controllers/events.controller.j
       useFactory: (events: EventRepository, metrics: SearchMetrics) =>
         new SearchEventsUseCase(events, metrics),
       inject: [EventRepository, SearchMetrics],
-    },
-    {
-      provide: RegisterEventUseCase,
-      useFactory: (events: EventRepository) => new RegisterEventUseCase(events),
-      inject: [EventRepository],
     },
     {
       provide: GetEventUseCase,
