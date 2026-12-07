@@ -15,6 +15,7 @@ export const MAX_RESULTS = 10_000;
 const EVENT_MAPPINGS: estypes.MappingTypeMapping = {
   properties: {
     id: { type: "keyword" },
+    version: { type: "long" },
     name: { type: "keyword" },
     artist: { type: "keyword" },
     date: { type: "date" },

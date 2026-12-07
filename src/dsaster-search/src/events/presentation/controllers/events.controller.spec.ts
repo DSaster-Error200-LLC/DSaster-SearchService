@@ -2,7 +2,7 @@ import { Test, TestingModule } from "@nestjs/testing";
 
 import { EventsModule } from "@app/events/events.module.js";
 import {
-  event,
+  eventDetails,
   eventId,
   eventPreview,
   registerEventInput,
@@ -22,7 +22,7 @@ describe("EventsController", () => {
 
   it("returns the full registered event", async () => {
     expect(await controller.register(eventId, registerEventInput)).toEqual(
-      event,
+      eventDetails,
     );
   });
 
@@ -35,6 +35,6 @@ describe("EventsController", () => {
   it("returns the full event by id", async () => {
     await controller.register(eventId, registerEventInput);
 
-    expect(await controller.getDetails(eventId)).toEqual(event);
+    expect(await controller.getDetails(eventId)).toEqual(eventDetails);
   });
 });

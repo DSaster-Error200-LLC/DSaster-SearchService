@@ -16,6 +16,7 @@ describe("seedExampleEvents", () => {
 
     expect(await repository.findById(exampleEvents[0].id)).toEqual({
       id: "11111111-1111-1111-1111-111111111111",
+      version: 0,
       name: "Rock Fest 2026",
       artist: "The Rockers",
       date: new Date("2026-11-20T20:00:00Z"),
