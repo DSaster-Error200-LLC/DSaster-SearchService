@@ -99,6 +99,38 @@ describe("OpenTelemetrySearchMetrics", () => {
     expect(duration?.attributes).toEqual({ repository: "in_memory" });
   });
 
+  it("counts how many times each event was found", async () => {
+    const searchMetrics = create("in_memory");
+    const rock = { id: "rock-id", name: "Rock Fest" };
+    const jazz = { id: "jazz-id", name: "Jazz Night" };
+
+    searchMetrics.recordSearch({
+      outcome: "hits",
+      queryLength: 4,
+      resultCount: 2,
+      foundEvents: [rock, jazz],
+    });
+    searchMetrics.recordSearch({
+      outcome: "hits",
+      queryLength: 4,
+      resultCount: 1,
+      foundEvents: [rock],
+    });
+
+    const points = await dataPoints("search.events.found");
+    const byEvent = Object.fromEntries(
+      points.map((point) => [
+        `${String(point.attributes.event_id)}|${String(point.attributes.event_name)}`,
+        point.value,
+      ]),
+    );
+
+    expect(byEvent).toEqual({
+      "rock-id|Rock Fest": 2,
+      "jazz-id|Jazz Night": 1,
+    });
+  });
+
   it("records no results for a failed search", async () => {
     create("in_memory").recordSearch({
       outcome: "error",

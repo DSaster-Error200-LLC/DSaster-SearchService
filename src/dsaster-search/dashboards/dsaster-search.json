@@ -342,6 +342,39 @@
           "refId": "A"
         }
       ]
+    },
+    {
+      "id": 11,
+      "title": "Most searched events",
+      "description": "Events returned most often by searches since the service last started",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "topk(10, sum by (event_id, event_name) (search_events_found_total{job=\"dsaster-search\"}))",
+          "legendFormat": "{{event_name}}",
+          "instant": true,
+          "refId": "A"
+        }
+      ]
     }
   ]
 }

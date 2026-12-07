@@ -61,7 +61,7 @@ These are the metric names Prometheus gets from the OTLP receiver. Other setups 
 | p95 latency, per route       | `histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job="dsaster-search"}[5m])))` |
 | 5xx rate                     | `sum(rate(http_server_request_duration_seconds_count{job="dsaster-search", http_response_status_code=~"5.."}[5m]))`               |
 
-Searches are counted in `search_requests_total` by `outcome` (`hits`, `no_hits`, `blank` for a search of only spaces, `error`). `search_results` is the number of events returned, `search_query_duration_seconds` the time spent searching per `repository`, `search_query_length` the characters of the trimmed text, `search_results_truncated_total` the searches that reached the 10,000 result cap, and `events_indexed` the events in the index.
+Searches are counted in `search_requests_total` by `outcome` (`hits`, `no_hits`, `blank` for a search of only spaces, `error`). `search_results` is the number of events returned, `search_query_duration_seconds` the time spent searching per `repository`, `search_query_length` the characters of the trimmed text, `search_results_truncated_total` the searches that reached the 10,000 result cap, and `events_indexed` the events in the index. `search_events_found_total` counts how many times each event was returned by a search, by `event_id` and `event_name`.
 
 The search text is never a label. To see the most searched terms, run with `LOG_LEVEL=debug` and query the `Search` log line in Loki.
 

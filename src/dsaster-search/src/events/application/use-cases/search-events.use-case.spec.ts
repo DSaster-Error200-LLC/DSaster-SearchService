@@ -48,6 +48,7 @@ describe("SearchEventsUseCase", () => {
         outcome: "hits",
         queryLength: 4,
         resultCount: 1,
+        foundEvents: [{ id: event.id, name: event.name }],
       });
       expect(measurement?.durationSeconds).toBeGreaterThanOrEqual(0);
     });
