@@ -17,6 +17,7 @@ export class RegisterEventUseCase {
 
     const event: Event = {
       id: command.id,
+      version: 0,
       name: command.name,
       artist: command.artist,
       date: command.date,

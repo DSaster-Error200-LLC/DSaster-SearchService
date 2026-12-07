@@ -16,6 +16,7 @@ src/dsaster-search/
 │   ├── app.module.ts         # Root module
 │   ├── config/
 │   │   ├── configuration.ts  # configureApp: global ValidationPipe
+│   │   ├── kafka-config.ts   # KAFKA_BROKERS, KAFKA_EVENTS_TOPIC, EVENT_SERVICE_URL and VENUE_SERVICE_URL
 │   │   ├── openapi.ts        # OpenAPI document builder
 │   │   └── seed-example-events.ts # Example events registered at startup outside production
 │   └── events/               # Events feature module, split into layers (see Architecture)
@@ -24,10 +25,10 @@ src/dsaster-search/
 │       │   ├── value-objects/ # Types defined only by their values (Venue)
 │       │   └── errors/       # Domain errors
 │       ├── application/
-│       │   ├── ports/        # EventRepository and SearchMetrics ports
+│       │   ├── ports/        # EventRepository, PublishedEventSource, VenueDirectory and SearchMetrics ports
 │       │   ├── models/       # Use case input and output models
 │       │   └── use-cases/    # Use cases and their specs
-│       ├── infrastructure/   # EventRepository implementations and createEventRepository
+│       ├── infrastructure/   # Port implementations, createEventRepository and the Kafka consumer
 │       ├── presentation/
 │       │   ├── controllers/  # Controllers and their specs
 │       │   ├── filters/      # Exception filters (domain errors to HTTP)
@@ -44,7 +45,7 @@ src/dsaster-search/
     └── utils/                # Test helpers such as createTestApp
 ```
 
-Current state: events are stored in Elasticsearch (`ElasticsearchEventRepository`) when `ELASTICSEARCH_URL` is set, and in `InMemoryEventRepository` otherwise (they are lost on restart). `createEventRepository` picks one at startup. `POST /events/{eventId}` registers events so they show up in search results.
+Current state: events are stored in Elasticsearch (`ElasticsearchEventRepository`) when `ELASTICSEARCH_URL` is set, and in `InMemoryEventRepository` otherwise (they are lost on restart). `createEventRepository` picks one at startup. With `KAFKA_BROKERS` set, `KafkaEventLifecycleConsumer` loads the published events from Event Service at startup and then applies its `events.lifecycle` messages, with each venue's name and city read from Venue Service. `POST /events/{eventId}` also registers events so they show up in search results.
 
 Unless `NODE_ENV` is `production`, `main.ts` registers the example event of BookingService at startup (`src/config/seed-example-events.ts`), after `app.init()` so the Elasticsearch index exists. The tests do not go through `main.ts`, so they start without it.
 
@@ -61,7 +62,7 @@ infrastructure ──▶ application + domain
 |---|---|---|
 | `domain/` | Entities (types with an identity, such as `Event`) in `entities/`, value objects (types without identity, defined only by their values, such as `Venue`) in `value-objects/`, domain errors in `errors/` | Nothing |
 | `application/` | Use cases in `use-cases/`, repository ports (abstract classes) in `ports/`, use case input and output models such as `RegisterEventCommand` and `EventDetails` in `models/` | `domain/` |
-| `infrastructure/` | Port implementations such as `InMemoryEventRepository` and `ElasticsearchEventRepository` | `application/`, `domain/`, frameworks |
+| `infrastructure/` | Port implementations such as `InMemoryEventRepository`, `ElasticsearchEventRepository`, `EventServicePublishedEventSource` and `VenueServiceVenueDirectory`, and the Kafka consumer `KafkaEventLifecycleConsumer`, which calls the use cases | `application/`, `domain/`, frameworks |
 | `presentation/` | Controllers in `controllers/`, exception filters in `filters/`, request and response DTOs in `dto/` | `application/`, `domain/`, frameworks |
 
 Rules:

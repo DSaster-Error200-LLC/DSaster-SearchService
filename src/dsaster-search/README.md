@@ -41,6 +41,16 @@ ELASTICSEARCH_URL=http://localhost:9200 pnpm dev
 
 With `ELASTICSEARCH_URL` set, `pnpm test` also runs the repository contract (`test/contracts/event-repository.contract.ts`) against that Elasticsearch, using a separate `events-contract-test` index.
 
+## Events from Event Service
+
+With `KAFKA_BROKERS` set, for example `localhost:9092`, the app keeps the events in step with Event Service. At startup it loads the published events from `EVENT_SERVICE_URL` (`GET /api/v1/events`, then each event), then applies the messages of the `events.lifecycle` topic (`KAFKA_EVENTS_TOPIC`) as the `search-service` consumer group. Each message carries the full event; one whose `version` is not newer than the stored copy is skipped.
+
+The messages only carry the venue's id, so the venue's name and city, stored as its location, come from `GET /venues/{id}` of `VENUE_SERVICE_URL`. An event whose venue Venue Service does not have is skipped. `EVENT_SERVICE_URL` and `VENUE_SERVICE_URL` are required with `KAFKA_BROKERS`.
+
+```bash
+KAFKA_BROKERS=localhost:9092 EVENT_SERVICE_URL=http://localhost:3000 VENUE_SERVICE_URL=http://localhost:3001 pnpm dev
+```
+
 ## Tracing
 
 The app continues the trace of the `traceparent` header and sends its spans over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, for example `http://localhost:4318`. Set `OTEL_SERVICE_NAME` to name the service. Without the endpoint nothing is exported.

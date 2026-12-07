@@ -89,6 +89,7 @@ describe("ElasticsearchEventRepository", () => {
         id: event.id,
         document: expect.objectContaining({
           id: event.id,
+          version: event.version,
           name: event.name,
           date: event.date.toISOString(),
           venue: event.venue,

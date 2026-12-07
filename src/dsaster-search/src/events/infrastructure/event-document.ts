@@ -3,6 +3,8 @@ import type { VenueDocument } from "./venue-document.js";
 
 export interface EventDocument {
   id: string;
+  /** Missing in documents indexed before events had a version. */
+  version?: number;
   name: string;
   artist: string;
   date: string;
@@ -12,6 +14,7 @@ export interface EventDocument {
 export function toEventDocument(event: Event): EventDocument {
   return {
     id: event.id,
+    version: event.version,
     name: event.name,
     artist: event.artist,
     date: event.date.toISOString(),
@@ -22,6 +25,7 @@ export function toEventDocument(event: Event): EventDocument {
 export function toEvent(document: EventDocument): Event {
   return {
     id: document.id,
+    version: document.version ?? 0,
     name: document.name,
     artist: document.artist,
     date: new Date(document.date),
