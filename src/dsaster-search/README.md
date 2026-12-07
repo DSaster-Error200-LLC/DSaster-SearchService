@@ -31,7 +31,7 @@ A clone without tags cannot derive it: run `git fetch --tags` or set `APP_VERSIO
 
 ## Storage
 
-Events are stored in Elasticsearch (9.5) when the `ELASTICSEARCH_URL` environment variable is set, for example `http://localhost:9200`. The app creates the `events` index on startup if it does not exist.
+Events are stored in Elasticsearch (9.5) when the `ELASTICSEARCH_URL` environment variable is set, for example `http://localhost:9200`. The app creates the `events-v2` index on startup if it does not exist.
 
 Without `ELASTICSEARCH_URL`, events are kept in memory and are lost on restart.
 
@@ -40,6 +40,16 @@ ELASTICSEARCH_URL=http://localhost:9200 pnpm dev
 ```
 
 With `ELASTICSEARCH_URL` set, `pnpm test` also runs the repository contract (`test/contracts/event-repository.contract.ts`) against that Elasticsearch, using a separate `events-contract-test` index.
+
+## Events from Event Service
+
+With `KAFKA_BROKERS` set, for example `localhost:9092`, the app keeps the events in step with Event Service. At startup it loads the published events from `EVENT_SERVICE_URL` (`GET /api/v1/events`, then each event), then applies the messages of the `events.lifecycle` topic (`KAFKA_EVENTS_TOPIC`) as the `search-service` consumer group. Each message carries the full event; one whose `version` is not newer than the stored copy is skipped. `EVENT_SERVICE_URL` is required with `KAFKA_BROKERS`.
+
+```bash
+KAFKA_BROKERS=localhost:9092 EVENT_SERVICE_URL=http://localhost:3000 pnpm dev
+```
+
+Events keep the id of their venue in Venue Service (`venueId`), not its name: Event Service sends only the id, and Venue Service answers only requests with a user's token.
 
 ## Tracing
 

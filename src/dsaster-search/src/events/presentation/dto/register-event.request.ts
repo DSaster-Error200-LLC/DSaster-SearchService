@@ -1,9 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 
 import { Type } from "class-transformer";
-import { IsDate, IsNotEmpty, IsString, ValidateNested } from "class-validator";
-
-import { RegisterVenueRequest } from "./register-venue.request.js";
+import { IsDate, IsNotEmpty, IsString, IsUUID } from "class-validator";
 
 export class RegisterEventRequest {
   @ApiProperty()
@@ -21,8 +19,11 @@ export class RegisterEventRequest {
   @IsDate()
   date: Date;
 
-  @ApiProperty({ type: RegisterVenueRequest })
-  @Type(() => RegisterVenueRequest)
-  @ValidateNested()
-  venue: RegisterVenueRequest;
+  @ApiProperty({
+    format: "uuid",
+    description: "Id in Venue Service of the venue hosting the event",
+  })
+  // Any GUID, as the event id in the path (ParseGuidPipe)
+  @IsUUID("loose")
+  venueId: string;
 }

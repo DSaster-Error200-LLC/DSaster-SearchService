@@ -37,7 +37,7 @@ describe("POST /events/{eventId} (e2e)", () => {
   it("rejects an invalid body", async () => {
     const res = await http()
       .post(`/events/${eventId}`)
-      .send({ ...registerEventBody, venue: { name: "Central Arena" } });
+      .send({ ...registerEventBody, venueId: "not-a-guid" });
 
     expect(res.status).toBe(400);
   });

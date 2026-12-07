@@ -3,8 +3,5 @@ export interface RegisterEventCommand {
   readonly name: string;
   readonly artist: string;
   readonly date: Date;
-  readonly venue: {
-    readonly name: string;
-    readonly location: string;
-  };
+  readonly venueId: string;
 }

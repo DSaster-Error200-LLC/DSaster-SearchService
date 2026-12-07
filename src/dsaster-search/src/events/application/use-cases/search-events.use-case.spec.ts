@@ -18,7 +18,7 @@ describe("SearchEventsUseCase", () => {
     expect(await searchEvents.execute("rock")).toEqual([]);
   });
 
-  it("returns matching events as previews with only the venue name", async () => {
+  it("returns matching events as previews with the venue id", async () => {
     await repository.save(event);
 
     expect(await searchEvents.execute(" rock ")).toEqual([eventPreview]);

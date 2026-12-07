@@ -7,7 +7,9 @@ import { EventRepository } from "@app/events/application/ports/event.repository.
 import type { Event } from "@app/events/domain/entities/event.js";
 import { EventDocument, toEvent, toEventDocument } from "./event-document.js";
 
-export const EVENTS_INDEX = "events";
+// events-v2 since the venue became venueId: documents of the old "events" index
+// have no venueId
+export const EVENTS_INDEX = "events-v2";
 
 // Elasticsearch's default index.max_result_window
 export const MAX_RESULTS = 10_000;
@@ -15,15 +17,11 @@ export const MAX_RESULTS = 10_000;
 const EVENT_MAPPINGS: estypes.MappingTypeMapping = {
   properties: {
     id: { type: "keyword" },
+    version: { type: "long" },
     name: { type: "keyword" },
     artist: { type: "keyword" },
     date: { type: "date" },
-    venue: {
-      properties: {
-        name: { type: "keyword" },
-        location: { type: "keyword" },
-      },
-    },
+    venueId: { type: "keyword" },
   },
 };
 

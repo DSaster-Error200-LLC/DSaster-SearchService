@@ -1,7 +1,6 @@
 import { ApiProperty, ApiSchema } from "@nestjs/swagger";
 
 import type { EventDetails } from "@app/events/application/models/event-details.js";
-import { VenueResponse } from "./venue.response.js";
 
 @ApiSchema({ name: "Event" })
 export class EventResponse implements EventDetails {
@@ -17,6 +16,9 @@ export class EventResponse implements EventDetails {
   @ApiProperty()
   date: Date;
 
-  @ApiProperty()
-  venue: VenueResponse;
+  @ApiProperty({
+    format: "uuid",
+    description: "Id in Venue Service of the venue hosting the event",
+  })
+  venueId: string;
 }

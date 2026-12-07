@@ -1,30 +1,32 @@
 import type { Event } from "@app/events/domain/entities/event.js";
-import type { VenueDocument } from "./venue-document.js";
 
 export interface EventDocument {
   id: string;
+  version: number;
   name: string;
   artist: string;
   date: string;
-  venue: VenueDocument;
+  venueId: string;
 }
 
 export function toEventDocument(event: Event): EventDocument {
   return {
     id: event.id,
+    version: event.version,
     name: event.name,
     artist: event.artist,
     date: event.date.toISOString(),
-    venue: { name: event.venue.name, location: event.venue.location },
+    venueId: event.venueId,
   };
 }
 
 export function toEvent(document: EventDocument): Event {
   return {
     id: document.id,
+    version: document.version,
     name: document.name,
     artist: document.artist,
     date: new Date(document.date),
-    venue: { name: document.venue.name, location: document.venue.location },
+    venueId: document.venueId,
   };
 }

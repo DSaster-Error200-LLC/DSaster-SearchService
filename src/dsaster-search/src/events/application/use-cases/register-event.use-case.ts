@@ -17,13 +17,11 @@ export class RegisterEventUseCase {
 
     const event: Event = {
       id: command.id,
+      version: 0,
       name: command.name,
       artist: command.artist,
       date: command.date,
-      venue: {
-        name: command.venue.name,
-        location: command.venue.location,
-      },
+      venueId: command.venueId,
     };
     await this.events.save(event);
 

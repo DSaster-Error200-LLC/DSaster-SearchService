@@ -28,8 +28,9 @@ export class EventPreviewResponse implements EventPreview {
   date: Date;
 
   @ApiProperty({
-    description: "Name of the venue hosting the event",
-    example: "Central Arena",
+    format: "uuid",
+    description: "Id in Venue Service of the venue hosting the event",
+    example: "22222222-2222-2222-2222-222222222222",
   })
-  venueName: string;
+  venueId: string;
 }

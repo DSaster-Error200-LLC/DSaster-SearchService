@@ -9,7 +9,7 @@ export const exampleEvents: readonly RegisterEventCommand[] = [
     name: "Rock Fest 2026",
     artist: "The Rockers",
     date: new Date("2026-11-20T20:00:00Z"),
-    venue: { name: "Estadio Nacional", location: "Ciudad de México" },
+    venueId: "22222222-2222-2222-2222-222222222222",
   },
 ];
 

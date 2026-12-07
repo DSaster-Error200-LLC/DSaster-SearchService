@@ -1,6 +1,6 @@
 import { EventAlreadyExistsError } from "@app/events/domain/errors/event-already-exists.error.js";
 import { InMemoryEventRepository } from "@app/events/infrastructure/in-memory-event.repository.js";
-import { event } from "@test/fixtures/event.fixtures.js";
+import { event, eventDetails } from "@test/fixtures/event.fixtures.js";
 import { RegisterEventUseCase } from "./register-event.use-case.js";
 
 describe("RegisterEventUseCase", () => {
@@ -13,7 +13,7 @@ describe("RegisterEventUseCase", () => {
   });
 
   it("returns the details of the registered event", async () => {
-    expect(await registerEvent.execute(event)).toEqual(event);
+    expect(await registerEvent.execute(event)).toEqual(eventDetails);
   });
 
   it("stores the registered event", async () => {

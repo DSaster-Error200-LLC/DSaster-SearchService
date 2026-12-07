@@ -5,7 +5,7 @@ export interface EventPreview {
   readonly name: string;
   readonly artist: string;
   readonly date: Date;
-  readonly venueName: string;
+  readonly venueId: string;
 }
 
 export function toEventPreview(event: Event): EventPreview {
@@ -14,6 +14,6 @@ export function toEventPreview(event: Event): EventPreview {
     name: event.name,
     artist: event.artist,
     date: event.date,
-    venueName: event.venue.name,
+    venueId: event.venueId,
   };
 }
