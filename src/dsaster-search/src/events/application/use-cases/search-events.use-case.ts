@@ -40,6 +40,7 @@ export class SearchEventsUseCase {
       outcome: events.length > 0 ? "hits" : "no_hits",
       queryLength: text.length,
       resultCount: events.length,
+      foundEvents: events.map(({ id, name }) => ({ id, name })),
       durationSeconds: secondsSince(startedAt),
     });
     return events.map(toEventPreview);

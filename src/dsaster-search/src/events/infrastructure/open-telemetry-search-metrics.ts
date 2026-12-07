@@ -16,6 +16,7 @@ export class OpenTelemetrySearchMetrics implements SearchMetrics {
   private readonly queryDuration: Histogram;
   private readonly truncated: Counter;
   private readonly queryLength: Histogram;
+  private readonly foundEvents: Counter;
 
   constructor(
     events: EventRepository,
@@ -46,6 +47,9 @@ export class OpenTelemetrySearchMetrics implements SearchMetrics {
     this.queryLength = meter.createHistogram("search.query.length", {
       description: "Characters in the trimmed search text",
     });
+    this.foundEvents = meter.createCounter("search.events.found", {
+      description: "Times each event was returned by a search",
+    });
 
     meter
       .createObservableGauge("events.indexed", {
@@ -57,7 +61,8 @@ export class OpenTelemetrySearchMetrics implements SearchMetrics {
   }
 
   recordSearch(measurement: SearchMeasurement): void {
-    const { outcome, queryLength, resultCount, durationSeconds } = measurement;
+    const { outcome, queryLength, resultCount, foundEvents, durationSeconds } =
+      measurement;
 
     this.requests.add(1, { outcome });
     this.queryLength.record(queryLength);
@@ -68,6 +73,10 @@ export class OpenTelemetrySearchMetrics implements SearchMetrics {
       if (this.repository === "elasticsearch" && resultCount >= MAX_RESULTS) {
         this.truncated.add(1);
       }
+    }
+
+    for (const event of foundEvents ?? []) {
+      this.foundEvents.add(1, { event_id: event.id, event_name: event.name });
     }
 
     if (durationSeconds !== undefined) {
