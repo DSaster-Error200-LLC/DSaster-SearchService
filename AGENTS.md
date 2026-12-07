@@ -17,7 +17,8 @@ src/dsaster-search/
 │   ├── config/
 │   │   ├── configuration.ts  # configureApp: global ValidationPipe
 │   │   ├── kafka-config.ts   # KAFKA_BROKERS, KAFKA_EVENTS_TOPIC, EVENT_SERVICE_URL and VENUE_SERVICE_URL
-│   │   └── openapi.ts        # OpenAPI document builder
+│   │   ├── openapi.ts        # OpenAPI document builder
+│   │   └── seed-example-events.ts # Example events stored at startup outside production
 │   └── events/               # Events feature module, split into layers (see Architecture)
 │       ├── domain/
 │       │   ├── entities/     # Types with identity (Event)
@@ -44,7 +45,9 @@ src/dsaster-search/
     └── utils/                # Test helpers such as createTestApp
 ```
 
-Current state: events are stored in Elasticsearch (`ElasticsearchEventRepository`) when `ELASTICSEARCH_URL` is set, and in `InMemoryEventRepository` otherwise (they are lost on restart). `createEventRepository` picks one at startup. With `KAFKA_BROKERS` set, `KafkaEventLifecycleConsumer` loads the published events from Event Service at startup and then applies its `events.lifecycle` messages, with each venue's name and city read from Venue Service. Without it, no events reach the index.
+Current state: events are stored in Elasticsearch (`ElasticsearchEventRepository`) when `ELASTICSEARCH_URL` is set, and in `InMemoryEventRepository` otherwise (they are lost on restart). `createEventRepository` picks one at startup. With `KAFKA_BROKERS` set, `KafkaEventLifecycleConsumer` loads the published events from Event Service at startup and then applies its `events.lifecycle` messages, with each venue's name and city read from Venue Service. Without it, no events reach the index, except the example event below.
+
+Unless `NODE_ENV` is `production`, `main.ts` stores the example event of BookingService at startup (`src/config/seed-example-events.ts`), after `app.init()` so the Elasticsearch index exists. The tests do not go through `main.ts`, so they start without it.
 
 ## Architecture
 

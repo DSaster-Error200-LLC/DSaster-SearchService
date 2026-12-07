@@ -87,6 +87,12 @@ PUBLIC_BASE_PATH=/search pnpm dev
 
 Without it, the OpenAPI document lists no server and Swagger UI calls the host it is served from.
 
+## Example data
+
+Unless `NODE_ENV` is `production`, the app stores the example event that BookingService seeds ("Rock Fest 2026", id `11111111-1111-1111-1111-111111111111`) at startup. An event that already exists, as in Elasticsearch after a restart, is left as it is.
+
+The Docker image runs with `NODE_ENV=production`, so it does not store it.
+
 ## Run with Docker
 
 ```bash
