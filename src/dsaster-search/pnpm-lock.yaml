@@ -199,6 +199,9 @@ importers:
       '@opentelemetry/instrumentation-http':
         specifier: ^0.302.0
         version: 0.302.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
+      '@opentelemetry/instrumentation-kafkajs':
+        specifier: ^0.35.1
+        version: 0.35.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
       '@opentelemetry/instrumentation-runtime-node':
         specifier: ^0.38.0
         version: 0.38.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
@@ -962,6 +965,12 @@ packages:
 
   '@opentelemetry/instrumentation-http@0.302.0':
     resolution: {integrity: sha512-EZ0rfJmDyWJrKqdwlhkgIo3zs2OQPp+LlWLE2jBjcOUHXjpKooviu3MszZCN36hxoKHSzpCHzJ3y7jxwKLsQPA==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/instrumentation-kafkajs@0.35.1':
+    resolution: {integrity: sha512-ve50fqXXk3/iDLlQocIoQkMYnW9K/flhVmLamQdThcsP5Hr+JVF9dXsq8/gurLwtz6iOOvfbea0tSeEJGKBQJw==}
     engines: {node: '>=22.15.0'}
     peerDependencies:
       '@opentelemetry/api': ^1.10.0
@@ -3813,6 +3822,14 @@ snapshots:
       '@opentelemetry/instrumentation': 0.302.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
       '@opentelemetry/semantic-conventions': 1.45.0
       forwarded-parse: 2.2.0
+    transitivePeerDependencies:
+      - supports-color
+
+  '@opentelemetry/instrumentation-kafkajs@0.35.1(@opentelemetry/api@1.10.0)(supports-color@7.2.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/instrumentation': 0.302.0(@opentelemetry/api@1.10.0)(supports-color@7.2.0)
+      '@opentelemetry/semantic-conventions': 1.45.0
     transitivePeerDependencies:
       - supports-color
 

@@ -57,6 +57,8 @@ The app continues the trace of the `traceparent` header and sends its spans over
 
 Every response has an `X-Trace-Id` header, and the JSON logs of a request have its `trace_id` and `span_id`. `GET /health` is not traced.
 
+For each Kafka lifecycle message, KafkaJS instrumentation continues the producer's W3C context from the headers. If `traceparent` is absent or invalid, processing starts a new trace. The Elasticsearch client traces its index write under the consumer's `process` span. The JSON logs include the event ID and message type when available. Each attempt logs `kafka message received` and `kafka message processed`, with the outcome and elapsed milliseconds on completion.
+
 `pnpm dev`, `pnpm start` and the Docker image load `src/instrumentation.ts` with `node --import`, before the app.
 
 ## Metrics

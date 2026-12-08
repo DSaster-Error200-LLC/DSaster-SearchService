@@ -6,8 +6,11 @@ import {
 
 import type { Consumer } from "kafkajs";
 
+import type { PublishedEvent } from "@app/events/application/models/published-event.js";
+import type { SyncOutcome } from "@app/events/application/models/sync-outcome.js";
 import type { ImportPublishedEventsUseCase } from "@app/events/application/use-cases/import-published-events.use-case.js";
 import type { SyncEventUseCase } from "@app/events/application/use-cases/sync-event.use-case.js";
+import { withKafkaMessageFields } from "@app/logging/trace-context-logger.js";
 import { toPublishedEvent } from "./event-service-event.js";
 
 /**
@@ -55,17 +58,42 @@ export class KafkaEventLifecycleConsumer
     // The first time the group starts, read the whole retention period
     await this.consumer.subscribe({ topic: this.topic, fromBeginning: true });
     await this.consumer.run({
-      eachMessage: ({ message }) => this.handle(message.value),
+      eachMessage: ({ message }) => this.handle(message.value, message.key),
     });
   }
 
-  async handle(value: Buffer | null): Promise<void> {
-    const event = toPublishedEvent(readEvent(value));
+  async handle(value: Buffer | null, key: Buffer | null = null): Promise<void> {
+    const started = performance.now();
+    const envelope = readEnvelope(value);
+    const event = toPublishedEvent(envelope?.event);
+    const eventId =
+      typeof envelope?.event_id === "string"
+        ? envelope.event_id
+        : (key?.toString() ?? event?.id ?? null);
+    const type = typeof envelope?.type === "string" ? envelope.type : null;
+
+    await withKafkaMessageFields({ event_id: eventId, type }, async () => {
+      this.logger.log("kafka message received");
+      let outcome: SyncOutcome | "invalid" | "error" = "error";
+      try {
+        outcome = await this.processEvent(event);
+      } finally {
+        this.logger.log("kafka message processed", {
+          outcome,
+          duration_ms: performance.now() - started,
+        });
+      }
+    });
+  }
+
+  private async processEvent(
+    event: PublishedEvent | undefined,
+  ): Promise<SyncOutcome | "invalid"> {
     if (!event) {
       this.logger.warn(
         `Skipped a message of ${this.topic} without a valid event`,
       );
-      return;
+      return "invalid";
     }
 
     const outcome = await this.syncEvent.execute(event);
@@ -76,12 +104,18 @@ export class KafkaEventLifecycleConsumer
         `Skipped event ${event.id}: Venue Service has no venue ${event.venueId}`,
       );
     }
+    return outcome;
   }
 }
 
-function readEvent(value: Buffer | null): unknown {
+function readEnvelope(
+  value: Buffer | null,
+): Record<string, unknown> | undefined {
   try {
-    return (JSON.parse(value?.toString() ?? "") as { event?: unknown }).event;
+    const data: unknown = JSON.parse(value?.toString() ?? "");
+    return typeof data === "object" && data !== null
+      ? (data as Record<string, unknown>)
+      : undefined;
   } catch {
     return undefined;
   }

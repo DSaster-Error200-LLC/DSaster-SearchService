@@ -1,3 +1,4 @@
+import { Logger } from "@nestjs/common";
 import type { Consumer } from "kafkajs";
 
 import type { PublishedEvent } from "@app/events/application/models/published-event.js";
@@ -87,5 +88,50 @@ describe("KafkaEventLifecycleConsumer", () => {
     await consumer.onApplicationShutdown();
 
     expect(kafka.disconnect).toHaveBeenCalled();
+  });
+
+  it("logs receipt and completion for stored, outdated and invalid messages", async () => {
+    const log = vi.spyOn(Logger.prototype, "log");
+    try {
+      await consumer.handle(eventLifecycleMessage);
+      await consumer.handle(eventLifecycleMessage);
+      await consumer.handle(null);
+
+      for (const [index, outcome] of [
+        "stored",
+        "outdated",
+        "invalid",
+      ].entries()) {
+        expect(log).toHaveBeenNthCalledWith(
+          2 * index + 1,
+          "kafka message received",
+        );
+        expect(log).toHaveBeenNthCalledWith(
+          2 * index + 2,
+          "kafka message processed",
+          {
+            outcome,
+            duration_ms: expect.any(Number) as unknown,
+          },
+        );
+      }
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("logs a failed attempt and propagates the error to KafkaJS", async () => {
+    const error = new Error("index unavailable");
+    vi.spyOn(repository, "save").mockRejectedValue(error);
+    const log = vi.spyOn(Logger.prototype, "log");
+    try {
+      await expect(consumer.handle(eventLifecycleMessage)).rejects.toBe(error);
+      expect(log).toHaveBeenLastCalledWith("kafka message processed", {
+        outcome: "error",
+        duration_ms: expect.any(Number) as unknown,
+      });
+    } finally {
+      log.mockRestore();
+    }
   });
 });
