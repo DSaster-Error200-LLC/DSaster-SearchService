@@ -1,7 +1,10 @@
 import { context, trace, TraceFlags } from "@opentelemetry/api";
 import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
 
-import { TraceContextLogger } from "./trace-context-logger.js";
+import {
+  TraceContextLogger,
+  withKafkaMessageFields,
+} from "./trace-context-logger.js";
 
 const spanContext = {
   traceId: "0af7651916cd43dd8448eb211c80319c",
@@ -60,5 +63,35 @@ describe("TraceContextLogger", () => {
 
     expect(line).not.toHaveProperty("trace_id");
     expect(line).not.toHaveProperty("span_id");
+  });
+
+  it("keeps each Kafka message's fields across asynchronous work", async () => {
+    const parent = trace.setSpanContext(context.active(), spanContext);
+    const messages = [
+      { event_id: "one", type: "EventPublished" },
+      { event_id: "two", type: "EventUpdated" },
+    ];
+    const lines = await context.with(parent, () =>
+      Promise.all(
+        messages.map((fields) =>
+          withKafkaMessageFields(fields, async () => {
+            await Promise.resolve();
+            return logLine((logger) => logger.warn("Inside a message", "Test"));
+          }),
+        ),
+      ),
+    );
+    for (const [i, line] of lines.entries()) {
+      expect(line).toMatchObject({
+        ...messages[i],
+        trace_id: spanContext.traceId,
+        span_id: spanContext.spanId,
+      });
+    }
+    const outside = logLine((logger) =>
+      logger.log("Outside a message", "Test"),
+    );
+    expect(outside).not.toHaveProperty("event_id");
+    expect(outside).not.toHaveProperty("type");
   });
 });

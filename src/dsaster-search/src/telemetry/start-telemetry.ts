@@ -4,6 +4,7 @@ import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { ExpressInstrumentation } from "@opentelemetry/instrumentation-express";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
+import { KafkaJsInstrumentation } from "@opentelemetry/instrumentation-kafkajs";
 import { RuntimeNodeInstrumentation } from "@opentelemetry/instrumentation-runtime-node";
 import {
   defaultResource,
@@ -39,6 +40,7 @@ export function startTelemetry(
     instrumentations: [
       new HttpInstrumentation({ ignoreIncomingRequestHook: isHealthCheck }),
       new ExpressInstrumentation(),
+      new KafkaJsInstrumentation(),
       new RuntimeNodeInstrumentation(),
     ],
     ...createTraceExportConfig(env),
