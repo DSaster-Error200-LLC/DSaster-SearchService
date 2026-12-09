@@ -13,6 +13,14 @@ export class InMemoryEventRepository implements EventRepository {
     return Promise.resolve(this.events.get(id));
   }
 
+  findAll(): Promise<Event[]> {
+    return Promise.resolve([...this.events.values()].sort(byDateThenId));
+  }
+
+  delete(id: string): Promise<boolean> {
+    return Promise.resolve(this.events.delete(id));
+  }
+
   count(): Promise<number> {
     return Promise.resolve(this.events.size);
   }

@@ -2,11 +2,8 @@ import type { Server } from "node:http";
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 
-import {
-  eventId,
-  eventJson,
-  registerEventBody,
-} from "@test/fixtures/event.fixtures.js";
+import { event, eventId, eventJson } from "@test/fixtures/event.fixtures.js";
+import { EventRepository } from "@app/events/application/ports/event.repository.js";
 import { createTestApp } from "@test/utils/create-test-app.js";
 
 describe("GET /events/{eventId} (e2e)", () => {
@@ -22,7 +19,7 @@ describe("GET /events/{eventId} (e2e)", () => {
   });
 
   it("returns the full event by id", async () => {
-    await http().post(`/events/${eventId}`).send(registerEventBody);
+    await app.get(EventRepository).save(event);
     const res = await http().get(`/events/${eventId}`);
 
     expect(res.status).toBe(200);

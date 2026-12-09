@@ -77,20 +77,39 @@ export class ElasticsearchEventRepository
     return result.found && result._source ? toEvent(result._source) : undefined;
   }
 
+  async delete(id: string): Promise<boolean> {
+    const result = await this.client.delete(
+      { index: this.index, id, refresh: "wait_for" },
+      { ignore: [404] },
+    );
+
+    return result.result === "deleted";
+  }
+
   async count(): Promise<number> {
     const { count } = await this.client.count({ index: this.index });
     return count;
   }
 
-  async searchByName(text: string): Promise<Event[]> {
+  findAll(): Promise<Event[]> {
+    return this.search({ match_all: {} });
+  }
+
+  searchByName(text: string): Promise<Event[]> {
+    return this.search({
+      wildcard: {
+        name: { value: `*${escapeWildcard(text)}*`, case_insensitive: true },
+      },
+    });
+  }
+
+  private async search(
+    query: estypes.QueryDslQueryContainer,
+  ): Promise<Event[]> {
     const result = await this.client.search<EventDocument>({
       index: this.index,
       size: MAX_RESULTS,
-      query: {
-        wildcard: {
-          name: { value: `*${escapeWildcard(text)}*`, case_insensitive: true },
-        },
-      },
+      query,
       sort: [{ date: "asc" }, { id: "asc" }],
     });
 

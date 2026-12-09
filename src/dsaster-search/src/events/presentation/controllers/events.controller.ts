@@ -1,18 +1,14 @@
 import {
-  Body,
   Controller,
   Get,
   Logger,
   Param,
-  Post,
   Query,
   UseFilters,
 } from "@nestjs/common";
 
 import {
   ApiBadRequestResponse,
-  ApiConflictResponse,
-  ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -21,13 +17,11 @@ import {
 } from "@nestjs/swagger";
 
 import { GetEventUseCase } from "@app/events/application/use-cases/get-event.use-case.js";
-import { RegisterEventUseCase } from "@app/events/application/use-cases/register-event.use-case.js";
 import { SearchEventsUseCase } from "@app/events/application/use-cases/search-events.use-case.js";
 import { DomainErrorsFilter } from "@app/events/presentation/filters/domain-errors.filter.js";
 import { EventPreviewResponse } from "@app/events/presentation/dto/event-preview.response.js";
 import { EventResponse } from "@app/events/presentation/dto/event.response.js";
 import { FindEventsQuery } from "@app/events/presentation/dto/find-events.query.js";
-import { RegisterEventRequest } from "@app/events/presentation/dto/register-event.request.js";
 import { ParseGuidPipe } from "@app/events/presentation/pipes/parse-guid.pipe.js";
 
 @Controller("events")
@@ -38,7 +32,6 @@ export class EventsController {
 
   constructor(
     private readonly searchEvents: SearchEventsUseCase,
-    private readonly registerEvent: RegisterEventUseCase,
     private readonly getEvent: GetEventUseCase,
   ) {}
 
@@ -63,21 +56,6 @@ export class EventsController {
     // most searched terms
     this.logger.debug("Search", { text: query.name.trim() });
     return this.searchEvents.execute(query.name);
-  }
-
-  @Post(":eventId")
-  @ApiOperation({
-    summary: "Register an event so it appears in search results",
-  })
-  @ApiParam({ name: "eventId", type: String, format: "uuid" })
-  @ApiCreatedResponse({ type: EventResponse })
-  @ApiBadRequestResponse({ description: "Invalid event id or body" })
-  @ApiConflictResponse({ description: "Event id is already registered" })
-  register(
-    @Param("eventId", ParseGuidPipe) eventId: string,
-    @Body() body: RegisterEventRequest,
-  ): Promise<EventResponse> {
-    return this.registerEvent.execute({ ...body, id: eventId });
   }
 
   @Get(":eventId")
