@@ -89,6 +89,14 @@ PUBLIC_BASE_PATH=/search pnpm dev
 
 Without it, the OpenAPI document lists no server and Swagger UI calls the host it is served from.
 
+## Debug endpoints
+
+Under `/debug`, with the Debug tag in Swagger, to inspect and change the stored events by hand:
+
+- `GET /debug/events` returns the details of every event.
+- `POST /debug/events/{eventId}` registers an event so it shows up in search results.
+- `DELETE /debug/events/{eventId}` deletes an event (`204`, or `404` when there is none).
+
 ## Example data
 
 Unless `NODE_ENV` is `production`, the app registers the example event that BookingService seeds ("Rock Fest 2026", id `11111111-1111-1111-1111-111111111111`) at startup. An event that already exists, as in Elasticsearch after a restart, is left as it is.

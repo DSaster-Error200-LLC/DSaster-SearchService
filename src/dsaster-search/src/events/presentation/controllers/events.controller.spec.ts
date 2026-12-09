@@ -1,16 +1,18 @@
 import { Test, TestingModule } from "@nestjs/testing";
 
+import { EventRepository } from "@app/events/application/ports/event.repository.js";
 import { EventsModule } from "@app/events/events.module.js";
 import {
+  event,
   eventDetails,
   eventId,
   eventPreview,
-  registerEventInput,
 } from "@test/fixtures/event.fixtures.js";
 import { EventsController } from "./events.controller.js";
 
 describe("EventsController", () => {
   let controller: EventsController;
+  let events: EventRepository;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -18,22 +20,17 @@ describe("EventsController", () => {
     }).compile();
 
     controller = module.get<EventsController>(EventsController);
+    events = module.get(EventRepository);
   });
 
-  it("returns the full registered event", async () => {
-    expect(await controller.register(eventId, registerEventInput)).toEqual(
-      eventDetails,
-    );
-  });
-
-  it("finds registered events as previews", async () => {
-    await controller.register(eventId, registerEventInput);
+  it("finds stored events as previews", async () => {
+    await events.save(event);
 
     expect(await controller.find({ name: "rock" })).toEqual([eventPreview]);
   });
 
   it("returns the full event by id", async () => {
-    await controller.register(eventId, registerEventInput);
+    await events.save(event);
 
     expect(await controller.getDetails(eventId)).toEqual(eventDetails);
   });

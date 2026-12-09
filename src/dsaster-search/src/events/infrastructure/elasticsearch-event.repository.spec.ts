@@ -14,6 +14,7 @@ function createFakeClient() {
     index: vi.fn(),
     count: vi.fn(),
     get: vi.fn(),
+    delete: vi.fn(),
     search: vi.fn(),
     close: vi.fn(),
   };
@@ -120,6 +121,37 @@ describe("ElasticsearchEventRepository", () => {
     client.get.mockResolvedValue({ found: false });
 
     expect(await repository.findById(event.id)).toBeUndefined();
+  });
+
+  it("finds every event, sorted by date and then by id", async () => {
+    client.search.mockResolvedValue({
+      hits: { hits: [{ _source: document }] },
+    });
+
+    expect(await repository.findAll()).toEqual([event]);
+    expect(client.search).toHaveBeenCalledWith(
+      expect.objectContaining({
+        index: EVENTS_INDEX,
+        query: { match_all: {} },
+        sort: [{ date: "asc" }, { id: "asc" }],
+      }),
+    );
+  });
+
+  it("deletes an event by id and waits until searches stop seeing it", async () => {
+    client.delete.mockResolvedValue({ result: "deleted" });
+
+    expect(await repository.delete(event.id)).toBe(true);
+    expect(client.delete).toHaveBeenCalledWith(
+      { index: EVENTS_INDEX, id: event.id, refresh: "wait_for" },
+      { ignore: [404] },
+    );
+  });
+
+  it("reports that there was no event to delete", async () => {
+    client.delete.mockResolvedValue({ result: "not_found" });
+
+    expect(await repository.delete(event.id)).toBe(false);
   });
 
   it("searches events whose name contains the text, ignoring case", async () => {

@@ -18,6 +18,12 @@ export abstract class EventRepository {
    */
   abstract searchByName(text: string): Promise<Event[]>;
 
+  /** Returns every event, sorted by event date (earliest first) and then by id. */
+  abstract findAll(): Promise<Event[]>;
+
+  /** Deletes the event saved with this id. Returns whether there was one. */
+  abstract delete(id: string): Promise<boolean>;
+
   /** Returns how many events are saved. */
   abstract count(): Promise<number>;
 }

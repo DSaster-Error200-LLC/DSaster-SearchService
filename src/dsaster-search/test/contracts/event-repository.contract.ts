@@ -45,6 +45,35 @@ export const eventRepositoryContract: {
     },
   },
   {
+    name: "finds every event, sorted by date and then by id",
+    check: async (repository) => {
+      expect(await repository.findAll()).toEqual([]);
+
+      await repository.save(laterEvent);
+      await repository.save(sameDateEvent);
+      await repository.save(event);
+
+      expect(await repository.findAll()).toEqual([
+        event,
+        sameDateEvent,
+        laterEvent,
+      ]);
+    },
+  },
+  {
+    name: "deletes a saved event and reports whether there was one",
+    check: async (repository) => {
+      await repository.save(event);
+      await repository.save(laterEvent);
+
+      expect(await repository.delete(event.id)).toBe(true);
+      expect(await repository.delete(event.id)).toBe(false);
+
+      expect(await repository.findById(event.id)).toBeUndefined();
+      expect(await repository.findAll()).toEqual([laterEvent]);
+    },
+  },
+  {
     name: "returns undefined for an id that was never saved",
     check: async (repository) => {
       expect(await repository.findById(event.id)).toBeUndefined();
