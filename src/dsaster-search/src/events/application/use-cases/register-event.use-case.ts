@@ -22,6 +22,7 @@ export class RegisterEventUseCase {
       artist: command.artist,
       date: command.date,
       venue: {
+        id: command.venue.id,
         name: command.venue.name,
         location: command.venue.location,
       },

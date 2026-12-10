@@ -3,6 +3,7 @@ import type { EventPreview } from "@app/events/application/models/event-preview.
 import type { Event } from "@app/events/domain/entities/event.js";
 
 export const eventId = "0b6f8f5e-6c1d-4a51-9a53-2f8f4f0d1c11";
+export const venueId = "5c2e7a1d-8f3b-4e6a-9d0c-1b2a3f4e5d6c";
 
 export const event: Event = {
   id: eventId,
@@ -10,7 +11,7 @@ export const event: Event = {
   name: "Rock Concert",
   artist: "The Example Band",
   date: new Date("2026-10-10T20:00:00Z"),
-  venue: { name: "Central Arena", location: "Madrid" },
+  venue: { id: venueId, name: "Central Arena", location: "Madrid" },
 };
 
 export const eventDetails: EventDetails = {
