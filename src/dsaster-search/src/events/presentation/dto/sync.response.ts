@@ -8,5 +8,5 @@ export class SyncResponse implements SyncResult {
     description: "How many events were stored from Event Service",
     example: 12,
   })
-  stored!: number;
+  stored: number;
 }
