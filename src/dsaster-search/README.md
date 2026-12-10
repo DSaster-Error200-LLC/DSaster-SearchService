@@ -96,6 +96,7 @@ Under `/debug`, with the Debug tag in Swagger, to inspect and change the stored 
 - `GET /debug/events` returns the details of every event.
 - `POST /debug/events/{eventId}` registers an event so it shows up in search results.
 - `DELETE /debug/events/{eventId}` deletes an event (`204`, or `404` when there is none).
+- `POST /debug/sync` replaces the stored events with the ones Event Service has published, without restarting the server. It deletes every stored event, including the ones registered by hand, and returns how many were stored (`{ "stored": 12 }`). The stored events are kept if the published ones cannot be read. It answers `503` when `KAFKA_BROKERS` is not set, since Event Service is not configured then.
 
 ## Example data
 

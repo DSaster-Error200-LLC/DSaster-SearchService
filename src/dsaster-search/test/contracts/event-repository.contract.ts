@@ -74,6 +74,18 @@ export const eventRepositoryContract: {
     },
   },
   {
+    name: "deletes every saved event",
+    check: async (repository) => {
+      await repository.save(event);
+      await repository.save(laterEvent);
+
+      await repository.deleteAll();
+
+      expect(await repository.count()).toBe(0);
+      expect(await repository.findAll()).toEqual([]);
+    },
+  },
+  {
     name: "returns undefined for an id that was never saved",
     check: async (repository) => {
       expect(await repository.findById(event.id)).toBeUndefined();
