@@ -1,8 +1,8 @@
 import type { PublishedEvent } from "@app/events/application/models/published-event.js";
 import type { Event } from "@app/events/domain/entities/event.js";
-import { event } from "./event.fixtures.js";
+import { event, venueId } from "./event.fixtures.js";
 
-export const venueId = "5c2e7a1d-8f3b-4e6a-9d0c-1b2a3f4e5d6c";
+export { venueId };
 
 export const publishedEvent: PublishedEvent = {
   id: event.id,

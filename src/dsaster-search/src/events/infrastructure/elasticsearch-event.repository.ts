@@ -21,6 +21,7 @@ const EVENT_MAPPINGS: estypes.MappingTypeMapping = {
     date: { type: "date" },
     venue: {
       properties: {
+        id: { type: "keyword" },
         name: { type: "keyword" },
         location: { type: "keyword" },
       },

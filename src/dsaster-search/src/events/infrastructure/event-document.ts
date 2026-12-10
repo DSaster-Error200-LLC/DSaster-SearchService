@@ -18,7 +18,11 @@ export function toEventDocument(event: Event): EventDocument {
     name: event.name,
     artist: event.artist,
     date: event.date.toISOString(),
-    venue: { name: event.venue.name, location: event.venue.location },
+    venue: {
+      id: event.venue.id,
+      name: event.venue.name,
+      location: event.venue.location,
+    },
   };
 }
 
@@ -29,6 +33,10 @@ export function toEvent(document: EventDocument): Event {
     name: document.name,
     artist: document.artist,
     date: new Date(document.date),
-    venue: { name: document.venue.name, location: document.venue.location },
+    venue: {
+      id: document.venue.id,
+      name: document.venue.name,
+      location: document.venue.location,
+    },
   };
 }

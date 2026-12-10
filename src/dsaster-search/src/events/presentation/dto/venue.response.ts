@@ -4,6 +4,9 @@ import type { VenueDetails } from "@app/events/application/models/venue-details.
 
 @ApiSchema({ name: "Venue" })
 export class VenueResponse implements VenueDetails {
+  @ApiProperty({ format: "uuid" })
+  id: string;
+
   @ApiProperty()
   name: string;
 

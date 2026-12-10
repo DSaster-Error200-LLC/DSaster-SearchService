@@ -30,7 +30,7 @@ export class SyncEventUseCase {
       name: event.name,
       artist: event.artist,
       date: event.date,
-      venue: { name: venue.name, location: venue.location },
+      venue: { id: venue.id, name: venue.name, location: venue.location },
     });
     return "stored";
   }

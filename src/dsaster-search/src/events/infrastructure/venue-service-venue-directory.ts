@@ -32,6 +32,6 @@ export class VenueServiceVenueDirectory implements VenueDirectory {
     if (typeof venue.name !== "string" || typeof venue.city !== "string") {
       throw new Error(`GET ${url} returned a venue without name or city`);
     }
-    return { name: venue.name, location: venue.city };
+    return { id, name: venue.name, location: venue.city };
   }
 }
