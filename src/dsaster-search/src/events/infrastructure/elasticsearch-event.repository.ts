@@ -87,6 +87,15 @@ export class ElasticsearchEventRepository
     return result.result === "deleted";
   }
 
+  async deleteAll(): Promise<void> {
+    await this.client.deleteByQuery({
+      index: this.index,
+      query: { match_all: {} },
+      conflicts: "proceed",
+      refresh: true,
+    });
+  }
+
   async count(): Promise<number> {
     const { count } = await this.client.count({ index: this.index });
     return count;

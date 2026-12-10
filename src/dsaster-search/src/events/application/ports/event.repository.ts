@@ -24,6 +24,9 @@ export abstract class EventRepository {
   /** Deletes the event saved with this id. Returns whether there was one. */
   abstract delete(id: string): Promise<boolean>;
 
+  /** Deletes every saved event. */
+  abstract deleteAll(): Promise<void>;
+
   /** Returns how many events are saved. */
   abstract count(): Promise<number>;
 }

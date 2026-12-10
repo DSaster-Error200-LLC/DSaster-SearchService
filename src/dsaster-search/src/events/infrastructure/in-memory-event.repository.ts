@@ -21,6 +21,11 @@ export class InMemoryEventRepository implements EventRepository {
     return Promise.resolve(this.events.delete(id));
   }
 
+  deleteAll(): Promise<void> {
+    this.events.clear();
+    return Promise.resolve();
+  }
+
   count(): Promise<number> {
     return Promise.resolve(this.events.size);
   }

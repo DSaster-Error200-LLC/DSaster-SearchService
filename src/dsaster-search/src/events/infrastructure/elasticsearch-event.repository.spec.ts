@@ -15,6 +15,7 @@ function createFakeClient() {
     count: vi.fn(),
     get: vi.fn(),
     delete: vi.fn(),
+    deleteByQuery: vi.fn(),
     search: vi.fn(),
     close: vi.fn(),
   };
@@ -146,6 +147,17 @@ describe("ElasticsearchEventRepository", () => {
       { index: EVENTS_INDEX, id: event.id, refresh: "wait_for" },
       { ignore: [404] },
     );
+  });
+
+  it("deletes every event and waits until searches stop seeing them", async () => {
+    await repository.deleteAll();
+
+    expect(client.deleteByQuery).toHaveBeenCalledWith({
+      index: EVENTS_INDEX,
+      query: { match_all: {} },
+      conflicts: "proceed",
+      refresh: true,
+    });
   });
 
   it("reports that there was no event to delete", async () => {

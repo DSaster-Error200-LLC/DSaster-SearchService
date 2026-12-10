@@ -11,6 +11,7 @@ import { ListEventsUseCase } from "./application/use-cases/list-events.use-case.
 import { RegisterEventUseCase } from "./application/use-cases/register-event.use-case.js";
 import { SearchEventsUseCase } from "./application/use-cases/search-events.use-case.js";
 import { SyncEventUseCase } from "./application/use-cases/sync-event.use-case.js";
+import { SyncEventsUseCase } from "./application/use-cases/sync-events.use-case.js";
 import { createEventRepository } from "./infrastructure/create-event-repository.js";
 import { createKafkaConsumer } from "./infrastructure/create-kafka-consumer.js";
 import { ElasticsearchEventRepository } from "./infrastructure/elasticsearch-event.repository.js";
@@ -64,28 +65,58 @@ import { EventsController } from "./presentation/controllers/events.controller.j
     },
     {
       // Only when KAFKA_BROKERS is set
-      provide: KafkaEventLifecycleConsumer,
+      provide: SyncEventUseCase,
       useFactory: (events: EventRepository) => {
         const kafka = getKafkaConfig();
-        if (!kafka) {
-          return undefined;
-        }
-
-        const syncEvent = new SyncEventUseCase(
-          events,
-          new VenueServiceVenueDirectory(kafka.venueServiceUrl),
-        );
-        return new KafkaEventLifecycleConsumer(
-          createKafkaConsumer(kafka.brokers),
-          kafka.topic,
-          new ImportPublishedEventsUseCase(
-            new EventServicePublishedEventSource(kafka.eventServiceUrl),
-            syncEvent,
-          ),
-          syncEvent,
-        );
+        return kafka
+          ? new SyncEventUseCase(
+              events,
+              new VenueServiceVenueDirectory(kafka.venueServiceUrl),
+            )
+          : undefined;
       },
       inject: [EventRepository],
+    },
+    {
+      // Only when KAFKA_BROKERS is set
+      provide: ImportPublishedEventsUseCase,
+      useFactory: (syncEvent: SyncEventUseCase | undefined) => {
+        const kafka = getKafkaConfig();
+        return kafka && syncEvent
+          ? new ImportPublishedEventsUseCase(
+              new EventServicePublishedEventSource(kafka.eventServiceUrl),
+              syncEvent,
+            )
+          : undefined;
+      },
+      inject: [SyncEventUseCase],
+    },
+    {
+      provide: SyncEventsUseCase,
+      useFactory: (
+        events: EventRepository,
+        importEvents: ImportPublishedEventsUseCase | undefined,
+      ) => new SyncEventsUseCase(events, importEvents),
+      inject: [EventRepository, ImportPublishedEventsUseCase],
+    },
+    {
+      // Only when KAFKA_BROKERS is set
+      provide: KafkaEventLifecycleConsumer,
+      useFactory: (
+        syncEvent: SyncEventUseCase | undefined,
+        importEvents: ImportPublishedEventsUseCase | undefined,
+      ) => {
+        const kafka = getKafkaConfig();
+        return kafka && syncEvent && importEvents
+          ? new KafkaEventLifecycleConsumer(
+              createKafkaConsumer(kafka.brokers),
+              kafka.topic,
+              importEvents,
+              syncEvent,
+            )
+          : undefined;
+      },
+      inject: [SyncEventUseCase, ImportPublishedEventsUseCase],
     },
   ],
 })
